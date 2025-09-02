@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-tachometer-alt text-primary me-2"></i>Admin Dashboard</h2>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="stat-card bg-primary">
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.total_lots }}</div>
+                <div class="stat-label">Total Parking Lots</div>
+            </div>
+            <div class="stat-icon">
+                <i class="fas fa-building"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card bg-success">
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.available_spots }}</div>
+                <div class="stat-label">Available Spots</div>
+            </div>
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card bg-danger">
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.occupied_spots }}</div>
+                <div class="stat-label">Occupied Spots</div>
+            </div>
+            <div class="stat-icon">
+                <i class="fas fa-car"></i>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card bg-info">
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.total_users }}</div>
+                <div class="stat-label">Registered Users</div>
+            </div>
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-building me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('create_lot') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Create New Parking Lot
+                    </a>
+                    <a href="{{ url_for('admin_lots') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-list me-2"></i>Manage Parking Lots
+                    </a>
+                    <a href="{{ url_for('admin_users') }}" class="btn btn-outline-info">
+                        <i class="fas fa-users me-2"></i>View All Users
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Occupancy Overview</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="occupancyChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const ctx = document.getElementById('occupancyChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Available', 'Occupied'],
+            datasets: [{
+                data: [{{ stats.available_spots }}, {{ stats.occupied_spots }}],
+                backgroundColor: ['#28a745', '#dc3545'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
